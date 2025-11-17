@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini App Прокси</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 20px auto; }
+        h1 { text-align: center; }
+        .section { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+        button { margin: 5px 0; padding: 10px 15px; border-radius: 5px; border: none; cursor: pointer; background-color: #007bff; color: white; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <h1>Прокси Mini App</h1>
+
+    <!-- Баланс -->
+    <div class="section">
+        <h2>Баланс: <span id="balance">0₽</span></h2>
+        <button onclick="addBalance()">Пополнить баланс</button>
+    </div>
+
+    <!-- Тарифы подписки -->
+    <div class="section">
+        <h2>Тарифы подписки</h2>
+        <button onclick="buySubscription(1, 100)">1 день — 100₽</button>
+        <button onclick="buySubscription(7, 600)">7 дней — 600₽</button>
+        <button onclick="buySubscription(30, 2000)">30 дней — 2000₽</button>
+    </div>
+
+    <!-- Активная подписка -->
+    <div class="section">
+        <h2>Активная подписка:</h2>
+        <p id="active-sub">Нет активной подписки</p>
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let balance = 0;
+        let activeSub = null;
+
+        function addBalance() {
+            let amount = prompt("Введите сумму пополнения (₽):");
+            if (amount && !isNaN(amount)) {
+                balance += parseInt(amount);
+                document.getElementById("balance").innerText = balance + "₽";
+                // Отправляем данные боту о пополнении
+                tg.sendData(JSON.stringify({ action: "add_balance", amount: parseInt(amount) }));
+            }
+        }
+
+        function buySubscription(days, price) {
+            if (balance < price) {
+                alert("Недостаточно средств на балансе!");
+                return;
+            }
+            balance -= price;
+            document.getElementById("balance").innerText = balance + "₽";
+            let expirationDate = new Date();
+            expirationDate.setDate(expirationDate.getDate() + days);
+            activeSub = expirationDate.toLocaleDateString();
+            document.getElementById("active-sub").innerText = activeSub;
+
+            // Отправляем данные боту о покупке подписки
+            tg.sendData(JSON.stringify({ action: "buy_subscription", days: days, price: price }));
+        }
+    </script>
+
+</body>
+</html>
